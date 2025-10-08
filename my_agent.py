@@ -4,23 +4,48 @@ from langgraph.graph import StateGraph, END
 class TaskState(dict):
     tasks: list
     prioritized: list
+    prioritization_method: str
 
 # Function that prioritizes tasks
-def prioritize_tasks(state: TaskState) -> TaskState:
+def prioritize_tasks(state: TaskState):
+    prioritization_method = state.get("prioritization_method", "size")  # default to size
     tasks = state.get("tasks", [])
     if not tasks:
         return {"tasks": [], "prioritized": []}
 
-    # Dummy logic: shorter tasks get higher priority
-    scored = sorted(tasks, key=lambda t: len(t))
-    return {"tasks": tasks, "prioritized": scored}
+    # Dummy logic: shorter tasks get higher priority when size is chosen
+    if prioritization_method == "size":
+        scored = sorted(tasks, key=lambda t: t["size"])
+        return {"tasks": tasks, "prioritized": scored}
+    
+    # Dummy logic: earlier deadlines get higher priority when deadline is chosen
+    elif prioritization_method == "deadline":
+        scored = sorted(tasks, key=lambda t: t["deadline"])
+        return {"tasks": tasks, "prioritized": scored}
+    
+    else:
+        return {"error": "Unknown prioritization method."}
+
+# Add a node for Human in loop to ask user for the prioritization method - size ,deadline
+def get_prioritization_method(state: TaskState):
+    print("Please select a prioritization method:")
+    print("1. By size")
+    print("2. By deadline")
+    choice = input("Enter your choice (1/2): ")
+    
+    if choice == "1":
+        state["prioritization_method"] = "size"
+    elif choice == "2":
+         state["prioritization_method"] = "deadline"
 
 # Build LangGraph workflow
 def build_graph():
     graph = StateGraph(TaskState)
-    graph.add_node("prioritize", prioritize_tasks)
-    graph.set_entry_point("prioritize")
-    graph.set_finish_point("prioritize")
+    graph.add_node("get_prioritization_method", get_prioritization_method)
+    graph.add_node("prioritize_tasks", prioritize_tasks)
+    graph.add_edge("get_prioritization_method", "prioritize_tasks")
+    graph.set_entry_point("get_prioritization_method")
+    graph.set_finish_point("prioritize_tasks")
     return graph.compile()
 
 # Expose a simple runner
