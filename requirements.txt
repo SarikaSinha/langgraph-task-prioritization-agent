@@ -3,3 +3,4 @@ langchain
 fastapi
 uvicorn
 pydantic
+langchain_ollama

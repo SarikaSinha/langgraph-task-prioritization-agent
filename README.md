@@ -2,6 +2,13 @@
 LangGraph Agent that prioritizes tasks
 
 ## Input
+### Task details
+attributes: <br>
+    - id : identifier<br>
+    - name: Name<br>
+    - size: number to depict the size (bigger number indicating larger)<br>
+    - deadline: due date<br>
+    - impact: number to depict the impact (bigger number indicating higher priority )
 
 ```json
 {
@@ -11,13 +18,15 @@ LangGraph Agent that prioritizes tasks
       "id": 1,
       "name": "Task 1",
       "size": "100",
-      "deadline": "2025-10-08"
+      "deadline": "2025-10-08",
+      "impact": "3"
     },
     {
       "id": 2,
       "name": "Task 2",
       "size": "120",
-      "deadline": "2025-10-09"
+      "deadline": "2025-10-09",
+      "impact": "1"
     }
   ]
 }
@@ -26,6 +35,10 @@ LangGraph Agent that prioritizes tasks
 envVars: <br>
       - key: API_TOKEN <br>
       - value: changeme123
+
+## Ollama setup
+ - Download ollama
+ - pull model (llama3:latest or granite4:latest)
 
 ## Running agent locally
 
@@ -49,3 +62,10 @@ In the Description of agent capabilities, enter a description of what it can do 
 
 Click Import agent.
 </p>
+
+## Sample curl command
+curl -X POST \
+  http://localhost:10000/run_agent \
+  -H 'Authorization: Bearer changeme123' \
+  -H 'Content-Type: application/json' \
+  -d '{"input": {"action": "prioritize", "tasks": [{"name": "Task1", "size": 10, "deadline": 5, "impact": 5}, {"name": "Task2", "size": 20, "deadline": 3, "impact": 1}]}}';
