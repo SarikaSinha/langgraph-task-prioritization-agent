@@ -46,6 +46,8 @@ buildCommand: "pip install -r requirements.txt" <br>
 startCommand: "uvicorn app:app --host 0.0.0.0 --port 10000"
 
 ## Adding the agent to watsonx orchestrate instance
+### watsonx orchestrate
+https://www.ibm.com/products/watsonx-orchestrate
 
 <p>
 Add agents from third-party platforms as a collaborator agent:
